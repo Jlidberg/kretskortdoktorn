@@ -63,7 +63,11 @@ Så slås den på (i MGX ERP som administratör):
 4. Skapa en widgetnyckel för `kretskortsdoktorn.se` med vyn `boka`.
 5. Fyll i `MGX_ERP_URL`, `MGX_WIDGET_KEY` och `MGX_TYPE_ID` i `deploy/.env` och kör `docker compose up -d --build`.
 
-Stäng av genom att stänga av widgetnyckeln i MGX, eller ta bort raderna i `.env`. Samma KD-nummer två
+Stäng av genom att stänga av widgetnyckeln i MGX, eller ta bort raderna i `.env`.
+
+När kopplingen fungerat bra ett tag kan mejlet stängas av med `MEJL=av` i `deploy/.env` (kräver MGX-raderna).
+Då svarar mottagaren besökaren först när MGX tagit emot inlämningen, och ett fel blir ett felmeddelande i
+formuläret i stället för ett mejl. Ta bort raden för att få tillbaka mejlet. Samma KD-nummer två
 gånger blir samma inlämning i MGX. MGX kräver e-post – en inlämning utan e-post når bara mejlet.
 
 ### Besöksstatistik (Umami)
