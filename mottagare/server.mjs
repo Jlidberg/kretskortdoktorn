@@ -3,6 +3,7 @@
 import http from 'node:http';
 import nodemailer from 'nodemailer';
 import { byggMejl, MAX_FILER, MAX_BYTE } from './mejl.mjs';
+import { mgxInstallning, skickaTillMgx } from './mgx.mjs';
 
 const env = k => { const v = process.env[k]; if (!v) { console.error(`Saknar ${k} i miljön`); process.exit(1); } return v; };
 const PORT = Number(process.env.PORT || 3000);
@@ -13,6 +14,7 @@ const smtp = nodemailer.createTransport({
   auth: { user: env('SMTP_USER'), pass: env('SMTP_PASS') },
 });
 const MAX_KROPP = MAX_FILER * MAX_BYTE + 2 * 1024 * 1024;
+const MGX = mgxInstallning();
 
 // Enkel spärr: högst 5 inlämningar per IP och 10 minuter.
 const senaste = new Map();
@@ -41,8 +43,10 @@ http.createServer(async (req, res) => {
     await smtp.sendMail({ from: MAIL_FROM, to: MAIL_TO, ...r.mejl });
     console.log(new Date().toISOString(), 'skickad', r.mejl.subject, `${r.mejl.attachments.length} foton`);
     svara(res, 200, { success: 'true' });
+    // Till MGX efter svaret: mejlet är redan skickat, så ett fel här tappar ingen inlämning.
+    if (MGX) skickaTillMgx(fd, ip, { cfg: MGX }).then(r => console.log(new Date().toISOString(), r.ok ? `mgx ${r.id} ${r.bilder} foton` : `mgx fel: ${r.fel}`));
   } catch (e) {
     console.error(new Date().toISOString(), 'fel', e?.message);
     svara(res, 500, { success: 'false', message: 'Det gick inte att skicka.' });
   }
-}).listen(PORT, () => console.log(`Mottagaren lyssnar på ${PORT}, mejlar till ${MAIL_TO}`));
+}).listen(PORT, () => console.log(`Mottagaren lyssnar på ${PORT}, mejlar till ${MAIL_TO}${MGX ? ` och skickar till MGX (${MGX.url})` : ''}`));

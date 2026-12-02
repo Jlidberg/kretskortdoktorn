@@ -19,7 +19,7 @@ mottagare (`mottagare/`, Node) som mejlar ärendet med fotona bifogade.
 | `site.js` | Mobilmeny, formulär, följesedel |
 | `img/` | Logga och ikoner (`logga-original.png` = full upplösning) |
 | `CNAME`, `robots.txt`, `sitemap.xml` | Domän och sökmotorer |
-| `mottagare/` | Tar emot `POST /api/inlamning` och mejlar via SMTP (`npm test` kör testerna) |
+| `mottagare/` | Tar emot `POST /api/inlamning`, mejlar via SMTP och skickar till MGX när det är påslaget (`npm test` kör testerna) |
 | `deploy/` | `docker-compose.yml` (nginx + mottagaren), `nginx.conf`, `.env.example` |
 
 Sidhuvud och sidfot finns i varje HTML-fil. Ändras något där, ändra i alla fem filerna.
@@ -46,6 +46,25 @@ cd /opt/kretskortsdoktorn && git pull && cd deploy && docker compose up -d --bui
 
 Ändringar i HTML, CSS och JS syns direkt efter `git pull`; `--build` behövs bara när `mottagare/` ändrats.
 Loggen över skickade inlämningar: `docker compose logs mottagare`.
+
+### Till MGX (av från start)
+
+Mottagaren kan också skicka varje inlämning till MGX ERP, så att den hamnar i både ERP och CRM. Mejlet
+går alltid först, och skickningen sker efter att besökaren fått sitt svar – går den fel finns inlämningen
+ändå i mejlet, och felet står i `docker compose logs mottagare` (`mgx fel: …`).
+
+Så slås den på (i MGX ERP som administratör):
+
+1. Lägg upp objektslaget **Elektronikenhet** (eller det namn som står i `MGX_ASSET_TYPE`).
+2. Lägg upp ett intagsformulär med kund (typ, org.nr, telefon), objekt (namn, typ, modell), jobbet
+   (beskrivning), bilder (minst 6) och övrigt (villkor).
+3. Lägg upp en bokningstyp, t.ex. "Inlämning kretskort", med **Inlämning utan tid** ikryssad, formuläret
+   och utfallet arbetsorder. Kopiera typens id.
+4. Skapa en widgetnyckel för `kretskortsdoktorn.se` med vyn `boka`.
+5. Fyll i `MGX_ERP_URL`, `MGX_WIDGET_KEY` och `MGX_TYPE_ID` i `deploy/.env` och kör `docker compose up -d --build`.
+
+Stäng av genom att stänga av widgetnyckeln i MGX, eller ta bort raderna i `.env`. Samma KD-nummer två
+gånger blir samma inlämning i MGX. MGX kräver e-post – en inlämning utan e-post når bara mejlet.
 
 ### Besöksstatistik (Umami)
 
