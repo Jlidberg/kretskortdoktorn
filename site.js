@@ -16,15 +16,70 @@
     const heads = [...t.rows[0].cells].map(c => c.textContent);
     for (const r of t.tBodies[0].rows) [...r.cells].forEach((c, i) => c.dataset.l = heads[i] || '');
   }
-  // Besöksstatistik (Umami, utan cookies). Klistra in webbplatsens id från Umami-panelen; tomt = av.
+  // Besöksstatistik (Umami, utan cookies) – laddas bara om besökaren har sagt ja i bannern.
   const UMAMI_ID = 'be64ceb8-f72e-4deb-a7a6-42425f04517b';
-  if (UMAMI_ID) {
+  const SAMTYCKE = 'kretskortsdoktorn-samtycke';
+  const lasVal = () => { try { return localStorage.getItem(SAMTYCKE); } catch (e) { return null; } };
+  const sparaVal = v => { try { localStorage.setItem(SAMTYCKE, v); } catch (e) {} };
+  let statistikLaddad = false;
+  const laddaStatistik = () => {
+    if (!UMAMI_ID || statistikLaddad) return;
+    statistikLaddad = true;
     const s = document.createElement('script');
     s.defer = true;
     s.src = '/stats/script.js';
     s.dataset.websiteId = UMAMI_ID;
     s.dataset.domains = 'www.kretskortsdoktorn.se,kretskortsdoktorn.se';
     document.head.appendChild(s);
+  };
+  const visaBanner = () => {
+    if (document.getElementById('kakor')) return;
+    const b = document.createElement('div');
+    b.id = 'kakor';
+    b.className = 'kakor';
+    b.setAttribute('role', 'dialog');
+    b.setAttribute('aria-live', 'polite');
+    b.setAttribute('aria-labelledby', 'kakor-h');
+    b.setAttribute('aria-describedby', 'kakor-t');
+    b.innerHTML = `
+      <svg class="kakor-ikon" viewBox="0 0 64 64" aria-hidden="true">
+        <circle cx="32" cy="32" r="28" fill="#D9822B"/>
+        <circle cx="32" cy="32" r="28" fill="none" stroke="#A85F16" stroke-width="3"/>
+        <path d="M14 26h10l4 6h12M30 46v-8h14l6-6" fill="none" stroke="#F3C08A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="14" cy="26" r="2.6" fill="#F3C08A"/><circle cx="50" cy="32" r="2.6" fill="#F3C08A"/><circle cx="30" cy="46" r="2.6" fill="#F3C08A"/>
+        <rect x="34" y="16" width="9" height="6" rx="1" fill="#0B2545"/><rect x="18" y="36" width="6" height="9" rx="1" fill="#0B2545"/><rect x="40" y="40" width="7" height="5" rx="1" fill="#0B2545"/>
+      </svg>
+      <div class="kakor-text">
+        <h2 id="kakor-h">Kakor? Här bakas det inte – här lödas det.</h2>
+        <p id="kakor-t">Vi använder inga kakor. Men vi vill gärna räkna besökarna anonymt, så att vi vet vilka sidor som hjälper er att hitta rätt. Inga personuppgifter, inget som säljs vidare. Får vi löda ihop lite statistik? <a href="villkor.html#personuppgifter">Läs mer</a></p>
+      </div>
+      <div class="kakor-knappar">
+        <button type="button" class="btn kakor-ja" data-val="ja">Ja, löd på</button>
+        <button type="button" class="btn kakor-nej" data-val="nej">Nej, koppla ur</button>
+      </div>`;
+    b.addEventListener('click', e => {
+      const k = e.target.closest('button[data-val]');
+      if (!k) return;
+      sparaVal(k.dataset.val);
+      if (k.dataset.val === 'ja') laddaStatistik();
+      b.classList.add('ut');
+      setTimeout(() => b.remove(), 250);
+    });
+    document.body.appendChild(b);
+    requestAnimationFrame(() => b.classList.add('in'));
+  };
+  const val = lasVal();
+  if (val === 'ja') laddaStatistik();
+  else if (val !== 'nej') visaBanner();
+  // Länk i sidfoten för att ändra valet
+  const legal = document.querySelector('.foot .legal');
+  if (legal) {
+    const l = document.createElement('button');
+    l.type = 'button';
+    l.className = 'kakor-andra';
+    l.textContent = 'Ändra statistikval';
+    l.addEventListener('click', visaBanner);
+    legal.appendChild(l);
   }
   for (const a of document.querySelectorAll('a[href^="tel:"]')) a.dataset.umamiEvent = 'Ringer';
   for (const a of document.querySelectorAll('a[href^="mailto:"]')) a.dataset.umamiEvent = 'Mejlar';
