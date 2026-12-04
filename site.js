@@ -238,7 +238,7 @@
       const val = n => (form[n] && form[n].value) || '–';
       const sel = form.enhetstyp;
       document.getElementById('s-nr').textContent = 'Ärende ' + nr;
-      ['namn', 'foretag', 'telefon', 'epost', 'omrade', 'spanning', 'fabrikat', 'serienummer', 'felbeskrivning', 'nar', 'betalning']
+      ['namn', 'foretag', 'telefon', 'epost', 'omrade', 'spanning', 'fabrikat', 'serienummer', 'felbeskrivning', 'nar']
         .forEach(n => document.getElementById('s-' + n).textContent = val(n));
       document.getElementById('s-enhetstyp').textContent = sel.options[sel.selectedIndex].text;
       document.getElementById('s-prio').textContent = NIVA[niva][0];
