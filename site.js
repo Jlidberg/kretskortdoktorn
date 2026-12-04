@@ -151,7 +151,7 @@
     fromHash();
 
     // Prioritet: pris och akutinfo följer valet
-    const NIVA = { standard: ['Standard', '2 500 kr'], prio: ['Prio', '3 250 kr'], akut: ['Akut', '5 000 kr'] };
+    const NIVA = { standard: ['Standard', '1 500 kr'], prio: ['Prio', '1 950 kr'], akut: ['Akut', '3 000 kr'] };
     const akutInfo = document.getElementById('akut-info');
     const prio = () => {
       const v = form.prioritet.value || 'standard';

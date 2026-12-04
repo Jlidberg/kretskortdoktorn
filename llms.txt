@@ -11,7 +11,7 @@ Kretskortsdoktorn hittar den trasiga komponenten på ett kretskort eller en styr
 - Avtalspriser för företag och verkstäder som skickar in enheter regelbundet.
 
 ## Priser
-- Felsökning från 2 500 kr inkl. moms per enhet.
+- Felsökning från 1 500 kr inkl. moms per enhet.
 - Reparation sker alltid enligt offert, som kunden godkänner innan arbetet påbörjas.
 - Prioriterad och akut handläggning finns mot tillägg (30 % respektive 100 % på felsökning och arbetstid), se /priser.html.
 - Fullständiga priser: https://www.kretskortsdoktorn.se/priser.html
